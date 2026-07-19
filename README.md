@@ -18,29 +18,30 @@ Nexus utilizes a **Fan-Out / Fan-In** asynchronous architecture. The Go Control 
 
 ```mermaid
 graph TD
-    subgraph Developer Experience
-        A[Python SDK] -->|@Tool Decorator| B[Auto JSON Schema]
-        B -->|HTTP POST /register| C[Go Control Plane]
+    subgraph Developer_Experience["Developer Experience"]
+        A[Python SDK] --> B[Auto JSON Schema]
+        B --> C[Go Control Plane]
     end
 
-    subgraph Control Plane (Go)
+    subgraph Control_Plane["Control Plane (Go)"]
         C --> D{Agentic Loop Engine}
-        D -->|1. Call LLM| E[Circuit Breaker]
-        E -->|2. Publish Intent| F[(Kafka: tool.requests)]
-        D -->|Update State| G[(Redis: Hot Cache)]
+        D --> E[Circuit Breaker]
+        E --> F[(Kafka tool.requests)]
+        D --> G[(Redis Hot Cache)]
     end
 
-    subgraph Execution Layer (Python)
-        F -->|Consume| H[Stateless Worker Pods]
-        H -->|3. SETNX Lock + Watchdog| G
-        H -->|Execute Tool| I[External APIs / DBs]
-        H -->|4. Publish Result| J[(Kafka: tool.responses)]
+    subgraph Execution_Layer["Execution Layer (Python)"]
+        F --> H[Stateless Worker Pods]
+        H --> I[SETNX Lock + Watchdog]
+        I --> G
+        H --> J[External APIs / DBs]
+        H --> K[(Kafka tool.responses)]
     end
 
-    subgraph Event Sourcing Ledger
-        D -->|Append Event| K[(Kafka: state.transitions)]
-        H -->|Append Event| K
-        L[nexus-replay CLI] -->|Read from Offset 0| K
+    subgraph Event_Sourcing["Event Sourcing Ledger"]
+        D --> L[(Kafka state.transitions)]
+        H --> L
+        M[nexus-replay CLI] --> L
     end
 
-    J -->|Consume & Resume Loop| D
+    K --> D
